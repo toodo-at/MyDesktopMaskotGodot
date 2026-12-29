@@ -1,7 +1,43 @@
 # MyDesktopMaskotGodot
 
-Godot 4.8 .NET と C# で開発する Windows 向けデスクトップマスコットです。
+Windows 用の常駐マスコット。Godot 4.8 .NET と .NET 10 SDK、PowerShell 7 を使用する。時計、リアクション、VRM 表示、設定は会話サーバーがなくても利用できる。
 
-Godot の .NET 版と .NET 10 SDK を用意し、`project.godot` を Godot エディターで開いてください。コマンドラインではプロジェクトのディレクトリで `godot --editor --path .` を実行できます。
+## この PC での起動
 
-現在は空のメインシーンを持つ初期プロジェクトです。マスコットの機能はまだ実装されていません。
+移植先のルートを各 PowerShell の作業ディレクトリとする。検証用の VRM はすでに配置済み。表示と時計だけの場合は端末 C だけを開く。
+
+|端末|コマンド|役割・終了|
+|---|---|---|
+|A| `./Start-LocalModel.ps1` |検証時のローカル Qwen3.5-9B と CUDA 版 llama-server を起動。既存のサーバーを使う場合は省略。自分が起動した端末で Ctrl+C|
+|B| `python backend/server.py` |Python 3.11 以上と aiohttp が必要。停止は Ctrl+C|
+|C| `./Start-Mascot.ps1` |ビルドして Godot を起動。トレイまたは設定の「終了」で閉じる|
+
+A が起動してから B、C の順に実行する。終了は逆順。各端末は独立し、Godot は B や A のプロセスを所有しない。環境変数や接続設定の恒久変更は不要。A はこの環境にある llama.cpp の実行ファイルを直接使う。LM Studio アプリやその HTTP サーバーを利用しない。モデルは別途利用条件に従う。
+
+別の PC では Godot .NET の実行ファイルを `./Start-Mascot.ps1 -Godot 'C:\Godot\godot_console.exe'` のように指定できる。端末 A の代わりに `python backend/mock_llama.py` を使うと実モデルは不要。Python のインストール、汎用の llama-server 起動例、HTTP 仕様、エラー、模擬サーバーでの検証手順は [backend/README.md](backend/README.md) を参照。上流のモデル名、生成温度、生成上限、期限、URL は [backend/config.json](backend/config.json) を変更後、B を再起動する。
+
+## 操作
+
+- 本体クリックで反応、ドラッグで移動。背景ではマウス入力を下のウィンドウへ渡す。右クリックまたは「設定」で設定画面を開く。画面外へ移動した場合はトレイの「画面中央へ」で復帰。
+- 「話す」で質問を入力し、Enter または「送信」。空欄なら個体の既定質問。1 回ごとに独立した会話で、入力欄は 3500 文字まで。生成中は「閉じる」か Esc で取り消す。入力欄が開いている場合は最初の Esc で入力欄を閉じる。「時計」は生成中でも割り込める。
+- 長文は自動でスクロールする。「固定」またはホイールで自動送りを止め、「解除」で再開。設定で速度を 0 にすると手動になる。画像・表も同じ領域内でスクロールする。
+- アプリにフォーカスがある間は Ctrl+Shift+Space で既定質問、Ctrl+カンマで設定。設定の「機能を実行」は編集中の値を適用せず、確定済みの機能を呼ぶ。
+- 既定は自律発話オフ。設定で有効にすると、待機時に既定 60 秒間隔で会話を要求する。応答期限は Godot が 40 秒、Python が 30 秒。通知音を「音声」で止められる。読み上げ音声は同梱しない。
+
+## モデルとデータ
+
+この PC の `local/AliciaSolid.vrm` は提供 ZIP から取り出した検証専用ファイル。Git 管理外で配布対象外。別環境では設定画面で VRM を選ぶか、利用条件を確認したファイルを配置する。欠損時は代替ロボットで起動する。[VRM・利用条件・表情設定](Avatar/README.md) と [個体・セリフ・添付・Provider の追加](Logic/README.md) を参照。
+
+設定の「保存先」で `%APPDATA%\Godot\app_userdata\MyDesktopMaskotGodot` を開く。`settings.json` は初回生成。各パスは絶対パスまたはプロジェクト直下からの相対パス。書き出した実行ファイルではその隣を基準とし、Media と外部定義を別途配置する。変更後は「再読込」。古い入力や未保存の編集値を引き継がず、セッションを作り直す。モデル、個体、接続先、期限の変更も再生成する。通常の音量や操作設定の適用は進行中の生成を維持する。設定破損時は初期値で起動し、移動では上書きせず、保存時に元ファイルを .bak へ退避する。
+
+### Unity 設定から移行する
+
+PowerShell 7 で下記を実行し、出力を確認してから設定ファイルへ必要項目を反映する。利用者設定があれば元のプロジェクト既定値より優先する。自動で元ファイルや現在の設定を変更しない。
+
+```powershell
+./Import-UnitySettings.ps1 ../MyDesktopMaskot/Assets/StreamingAssets/Config/appsettings.json ./settings.migrated.json
+```
+
+音量・倍率は百分率に換算。幅、スクロール、最前面、タスクバー、最終座標、ドラッグ、演出、音声、発話間隔、ログとキーを移す。座標はウィンドウ左上基準で再配置。旧 LM Studio 接続先、Prefab、Animator、旧 packageId、廃止済み TTS 設定は移さない。個体 JSON は Character、VRM は Model で指定する。旧ログレベルは Information / Warning / Off、音声は ClipOnly / ClipThenProcedural / Off のいずれかに合わせる。移行結果の AutoTalk が true の場合は起動後にローカル生成が行われる。
+
+[要件対応・設計・検証記録](PORTING.md) に実施範囲と今後の確認点を記載した。
