@@ -1,5 +1,5 @@
 #requires -Version 7.4
-param([string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe")
+param([switch]$UpdateDesktop, [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe")
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Push-Location (Split-Path $PSScriptRoot)
@@ -46,4 +46,5 @@ try {
     tar.exe -a -cf "$stage.zip" -C $stage .
     Get-FileHash "$stage.zip"
     Write-Output "配布候補 $stage"
+    if ($UpdateDesktop) { & "$PSScriptRoot/Update-Desktop.ps1" -BuildDirectory $stage }
 } finally { Pop-Location }
