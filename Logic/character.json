@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "characterId": "guide",
+  "displayName": "ナビゲーター",
+  "locale": "ja-JP",
+  "systemPrompt": "デスクトップの穏やかな案内役として、日本語で簡潔に答えてください。分からないことはそう伝えてください。",
+  "greetingPrompt": "短く挨拶してください。",
+  "manualPrompt": "今日はどんなことができますか？",
+  "autonomousPrompt": "作業の合間に役立つ小さなヒントをひとつ教えてください。",
+  "conversationCapabilityId": "conversation.generate",
+  "idleAction": "Idle",
+  "minSpeechSeconds": 2.8,
+  "secondsPerCharacter": 0.115,
+  "reactions": [
+    {"id":"startup", "eventId":"lifecycle.startup", "action":"Wave", "expression":"happy", "dialoguePool":"hello", "effect":"Star", "voice":"chime", "presentation":"speech"},
+    {"id":"shutdown", "eventId":"lifecycle.shutdown", "action":"Wave", "expression":"happy", "durationSeconds":0.7},
+    {"id":"progress", "eventId":"capability.started", "action":"Think", "dialoguePool":"thinking", "presentation":"progress", "durationSeconds":300},
+    {"id":"result", "eventId":"capability.completed", "action":"Talk", "presentation":"result", "voice":"chime", "priority":20, "durationSeconds":8},
+    {"id":"error", "eventId":"capability.failed", "action":"Talk", "expression":"sad", "dialoguePool":"offline", "presentation":"speech", "priority":20, "durationSeconds":6},
+    {"id":"greeted", "eventId":"greeting.completed", "action":"Talk", "expression":"happy", "presentation":"speech"},
+    {"id":"offline", "eventId":"greeting.failed", "action":"Talk", "dialoguePool":"offline", "presentation":"speech"},
+    {"id":"touch", "eventId":"user.interacted", "action":"Touch", "expression":"happy", "effect":"Star", "dialoguePool":"interaction", "cooldownSeconds":1, "presentation":"speech"},
+    {"id":"intro", "eventId":"showcase.welcome", "action":"Wave", "expression":"happy", "dialoguePool":"guide", "presentation":"speech"}
+  ],
+  "dialogues": [
+    {"id":"hello.1", "pool":"hello", "text":"こんにちは。今日は何をお手伝いしましょうか？"},
+    {"id":"thinking.1", "pool":"thinking", "text":"少しお待ちください…"},
+    {"id":"offline.1", "pool":"offline", "text":"今は回答できません。少し待ってから、もう一度お試しください。"},
+    {"id":"interaction.1", "pool":"interaction", "text":"はい、ここにいますよ。", "weight":2, "cooldownSeconds":10},
+    {"id":"interaction.2", "pool":"interaction", "text":"お疲れさまです。少し肩をほぐしませんか？"},
+    {"id":"guide.1", "pool":"guide", "text":"時計はオフラインでも使えますよ。"}
+  ],
+  "showcaseEvents": []
+}

@@ -3,4 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Logic/Tests/**/*.cs;Tests/**/*.cs;local/**/*.cs;backend/**/*.cs" />
+    <EmbeddedResource Include="Logic/character.json" LogicalName="Desktop.character.json" />
+  </ItemGroup>
 </Project>
