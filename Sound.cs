@@ -7,6 +7,21 @@ using MyDesktopMaskot.Core;
 internal sealed class Sound(AudioStreamPlayer player, Journal log)
 {
     private byte[] samples;
+    private string cachedPath;
+    private AudioStreamWav cached;
+    internal void Preload(Preferences config)
+    {
+        cached = null;
+        cachedPath = null;
+        if (config.AudioMode == "Off" || !config.Media.TryGetValue("chime", out var relative)) return;
+        try
+        {
+            cachedPath = Desktop.Resolve(relative);
+            if (File.Exists(cachedPath) && new FileInfo(cachedPath).Length <= 32 * 1024 * 1024)
+                cached = AudioStreamWav.LoadFromFile(cachedPath);
+        }
+        catch (Exception ex) { log.Warn(ex.Message); }
+    }
     public bool Playing => player.Playing;
     public void Stop() { player.Stop(); player.Stream = null; samples = null; }
     public void Apply(Preferences config)
@@ -26,7 +41,8 @@ internal sealed class Sound(AudioStreamPlayer player, Journal log)
             if (config.Media.TryGetValue(id, out var relative))
             {
                 var path = Desktop.Resolve(relative);
-                if (File.Exists(path) && new FileInfo(path).Length <= 32 * 1024 * 1024)
+                if (cached != null && path == cachedPath) clip = cached;
+                else if (File.Exists(path) && new FileInfo(path).Length <= 32 * 1024 * 1024)
                     clip = AudioStreamWav.LoadFromFile(path);
             }
             if (clip == null)

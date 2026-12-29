@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using System;
 
 internal static class Widgets
@@ -44,9 +45,23 @@ internal static class Widgets
         btn.Pressed += click;
         return btn;
     }
+    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> Pictures = new();
+    internal static void ReleasePictures() => Pictures.Clear();
+    internal static void Preload(Preferences config, Journal log)
+    {
+        ReleasePictures();
+        foreach (string path in new[] { "Media/windows_tray_icon.png", config.Media.GetValueOrDefault("shared.clock"), config.Media.GetValueOrDefault("Star") })
+        {
+            if (string.IsNullOrEmpty(path)) continue;
+            var image = Picture(path);
+            if (image != null) Pictures[path] = image;
+            else log.Warn("初期画像を読み込めません " + path);
+        }
+    }
     internal static Texture2D Picture(string relative)
     {
         if (string.IsNullOrWhiteSpace(relative)) return null;
+        if (Pictures.TryGetValue(relative, out var loaded)) return loaded;
         string path;
         try { path = Desktop.Resolve(relative); }
         catch (ArgumentException) { return null; }

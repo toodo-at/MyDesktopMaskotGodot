@@ -4,7 +4,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="Logic/Tests/**/*.cs;Tests/**/*.cs;local/**/*.cs;backend/**/*.cs" />
+    <Compile Remove="Logic/Tests/**/*.cs;Tests/**/*.cs;local/**/*.cs;backend/**/*.cs;Launcher/**/*.cs;dist/**/*.cs;build/**/*.cs" />
     <EmbeddedResource Include="Logic/character.json" LogicalName="Desktop.character.json" />
   </ItemGroup>
 </Project>

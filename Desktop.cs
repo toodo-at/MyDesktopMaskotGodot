@@ -26,7 +26,7 @@ public partial class Desktop : Node
     private StatusIndicator tray;
     private PresentationRequest current = new("Idle");
     private Chord ask, settings;
-    private bool quitting, testing;
+    private bool quitting, testing, loading = true;
     private double elapsed, fxAge;
     private string warning = "";
     private int modelX;
@@ -34,7 +34,50 @@ public partial class Desktop : Node
         ProjectSettings.GlobalizePath("res://") : Path.GetDirectoryName(OS.GetExecutablePath()));
 
     /// <inheritdoc/>
-    public override void _Ready()
+    public override async void _Ready()
+    {
+        try
+        {
+            ReportLoading("設定と表示環境を準備しています");
+            Initialize();
+            if (quitting) return;
+            ReportLoading("キャラクターの初期描画を確認しています");
+            // 画面へ合成する前に SubViewport で初回のスキニングとシェーダー処理を済ませる。
+            for (int i = 0; i < 2; i++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (quitting || !IsInsideTree()) return;
+            loading = false;
+            model.Show();
+            bar.Show();
+            CreateTray();
+            Layout();
+            session.Start();
+            if (warning.Length > 0) OpenOptions();
+            log.Info($"起動 透過={DisplayServer.IsWindowTransparencyAvailable()} トレイ={tray != null} 音声={AudioServer.GetDriverName()}");
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            if (quitting || !IsInsideTree()) return;
+            ReportLoading("ready");
+            if (testing) RunChecks();
+        }
+        catch (Exception ex)
+        {
+            log?.Warn("起動失敗 " + ex.Message);
+            GD.PrintErr(ex);
+            GetTree().Quit(1);
+        }
+    }
+
+    private static void ReportLoading(string stage)
+    {
+        var path = System.Environment.GetEnvironmentVariable("MASCOT_READY_FILE");
+        if (string.IsNullOrEmpty(path)) return;
+        // 途中の文字列や書き込み中のファイルを読み手に見せない。
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, stage);
+        File.Move(temp, path, true);
+    }
+
+    private void Initialize()
     {
         testing = OS.GetCmdlineUserArgs().Contains("--smoke");
         window = GetWindow();
@@ -73,7 +116,9 @@ public partial class Desktop : Node
         sound = new Sound(this.Put(new AudioStreamPlayer()), log);
         bubble = new Bubble(this, Cancel, log);
         BuildBar();
-        CreateTray();
+        model.Hide();
+        bar.Hide();
+        window.MousePassthrough = true;
         options = new OptionsWindow(this, p => Configure(p, true), Shutdown, Center, Reload, folder);
         try { Configure(store.Read(), false); }
         catch (Exception ex)
@@ -82,10 +127,7 @@ public partial class Desktop : Node
             store.MarkRecovery();
             Configure(new Preferences(), false);
             log.Warn(warning);
-            OpenOptions();
         }
-        log.Info($"起動 透過={DisplayServer.IsWindowTransparencyAvailable()} トレイ={tray != null} 音声={AudioServer.GetDriverName()}");
-        if (testing) RunChecks();
     }
 
     private void Reload()
@@ -116,6 +158,7 @@ public partial class Desktop : Node
             return;
         }
         var path = Resolve(p.Model);
+        if (loading) ReportLoading("個体定義と会話機能を読み込んでいます");
         var next = new DesktopSession(Resolve(p.Character), p.Endpoint, p.Timeout, Show, Clear,
             () => !sound.Playing && bubble.Done, s => { if (s.StartsWith("機能進捗")) log.Info(s); else log.Warn(s); }, finish: bubble.Finish, exitComplete: () => bubble.Exited);
         try { if (save) { store.Save(p); warning = ""; } } catch { next.Dispose(); throw; }
@@ -125,10 +168,15 @@ public partial class Desktop : Node
         ask = a; settings = b;
         prefs = p;
         log.Configure(p);
+        if (loading) ReportLoading("画像と音声を読み込んでいます");
+        Preload(p, log);
+        sound.Preload(p);
+        if (loading) ReportLoading("VRM の姿勢と表情を準備しています");
         avatar.LoadModel(path);
         if (avatar.Loaded) log.Info(avatar.Status); else log.Warn(avatar.Status);
         if (!avatar.Loaded) bar.TooltipText = avatar.Status;
         else bar.TooltipText = "";
+        if (loading) return;
         Layout();
         session.Start();
     }
@@ -239,6 +287,7 @@ public partial class Desktop : Node
     {
         if (quitting) return;
         quitting = true;
+        if (loading) { GetTree().Quit(); return; }
         options.Hide(); composer.Hide();
         session.BeginShutdown();
     }
@@ -246,7 +295,7 @@ public partial class Desktop : Node
     /// <inheritdoc/>
     public override void _Input(InputEvent e)
     {
-        if (quitting || options.Visible) return;
+        if (loading || quitting || options.Visible) return;
         if (e is InputEventKey { Pressed: true, Echo: false } k)
         {
             if (settings.Matches(k)) OpenOptions();
@@ -301,7 +350,7 @@ public partial class Desktop : Node
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
-        if (session == null) return;
+        if (loading || session == null) return;
         elapsed += delta;
         if (host.Pressed)
         {
@@ -327,6 +376,7 @@ public partial class Desktop : Node
     public override void _ExitTree()
     {
         session?.Dispose();
+        ReleasePictures();
         if (tray != null) tray.Visible = false;
         log?.Info("終了");
     }
