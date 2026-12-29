@@ -1,0 +1,12 @@
+{
+  "listen_port": 8765,
+  "llama_url": "http://127.0.0.1:8080/v1/chat/completions",
+  "model": "mascot",
+  "system": "日本語で簡潔に、穏やかな口調で答えてください。",
+  "temperature": 0.6,
+  "top_p": 0.9,
+  "max_tokens": 384,
+  "timeout_seconds": 30,
+  "max_prompt_chars": 4096,
+  "log_level": "INFO"
+}

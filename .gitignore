@@ -21,3 +21,9 @@ Thumbs.db
 /build/
 /dist/
 *.log
+
+/local/
+*.vrm
+__pycache__/
+.venv/
+settings.migrated.json
