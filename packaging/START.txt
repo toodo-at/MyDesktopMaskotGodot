@@ -1,0 +1,16 @@
+My Desktop Maskot ｜ Windows x64 検証版
+
+1. ZIP 全体を展開します。フォルダーを移動する場合はショートカット作成前に移動してください。
+2. MascotLauncher.exe を起動します。Shortcut.ps1 でデスクトップに起動用リンクを作成できます。
+3. 初回は代替ロボットを表示します。「設定」→「選択」で利用可能な VRM を選び「保存して適用」を押します。
+4. 「設定」またはタスクトレイから「終了」を選びます。読み込み中は右上の × または Esc で起動を取り消せます。
+
+本体、Python 中継、.NET 実行環境は同梱しています。別途 Godot や Python の導入は不要です。
+VRM、llama.cpp、GGUF は同梱していません。利用条件を確認した素材・モデルを用意してください。
+会話を使う場合は信頼できる llama-server.exe と GGUF のパスを launcher.json の LlamaServer と Model に指定してください。
+同ファイルの Vendor と LlamaOptions は検証環境の CUDA 版向けです。利用する版に合わせて変更してください。
+既定の 127.0.0.1:8080 に起動済みの対応サーバーがあれば再利用します。生成設定は backend/config.json にあります。
+自動起動を使わない場合は StartBackend と StartLlama を false にしてください。
+設定は %APPDATA%\Godot\app_userdata\MyDesktopMaskotGodot、起動ログは %LOCALAPPDATA%\MyDesktopMaskotGodot に保存します。
+開発版と同じ利用者設定を使用します。アンインストールは終了後にショートカットと展開フォルダーを削除してください。
+ライセンス表示は Licenses を参照してください。
