@@ -14,13 +14,19 @@ Windows 用の常駐マスコット。Godot 4.8 .NET と .NET 10 SDK、PowerShel
 
 ## 配布候補のビルド
 
-Windows x64、PowerShell 7.4 以上、Godot 4.8 .NET、.NET 10 SDK、Python 3.14、curl.exe、tar.exe を用意し、プロジェクト直下から実行する。
+Windows x64 で PowerShell 7.4 以上、Godot 4.8 .NET、.NET 10 SDK、Python 3.14、curl.exe、tar.exe を用意する。ビルド時に VRM、GGUF、llama.cpp は不要。
+
+1. プロジェクト直下の [Build.bat](Build.bat) をダブルクリックする。
+2. 「完了しました」と表示されたらキーを押してウィンドウを閉じる。失敗時は画面のエラーを確認する。Godot の書き出しログは local/export.log にある。
+3. dist 内の新しい Windows-日時.zip が配布用ファイル。同名フォルダーの MascotLauncher.exe で起動を確認できる。
+
+ターミナルや自動処理からは `.\Build.bat /nopause` でキー入力待ちを省略できる。終了コードは成功時 0、失敗時は 0 以外。バッチは [packaging/Build.ps1](packaging/Build.ps1) を呼び出す。Godot を別の場所に置いた場合は、プロジェクト直下の PowerShell から次のように実行する。
 
 ~~~powershell
-./packaging/Build.ps1
+./packaging/Build.ps1 -Godot 'C:\Godot\Godot_v4.8-stable_mono_win64_console.exe'
 ~~~
 
-別の Godot 配置では -Godot にコンソール版実行ファイルを指定する。初回は公式の .NET テンプレート約 1.2 GB、Python・NuGet 依存、ライセンス表示の取得に通信が必要。テンプレートの SHA512 を照合し、local に展開する。Godot エクスポート、自己完結型ランチャー、PyInstaller 中継、必要な素材とライセンスを dist/Windows-日時 にまとめ、隣に ZIP を生成する。既存の展開先やモデルを自動で入れ替えない。
+ビルドにはインターネット接続が必要。初回は公式の .NET テンプレート約 1.2 GB を取得し、以降はキャッシュを使用する。依存パッケージの確認とライセンスの取得は毎回実行する。テンプレートの SHA512 を照合し、local に展開する。Godot エクスポート、自己完結型ランチャー、PyInstaller 中継、必要な素材とライセンスを dist/Windows-日時 にまとめ、隣に ZIP を生成する。既存の展開先やモデルを自動で入れ替えない。
 
 ## 開発用にプロセスを個別起動する
 
