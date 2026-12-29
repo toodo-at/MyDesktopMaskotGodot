@@ -1,0 +1,23 @@
+# Godot の生成ファイル
+.godot/
+.import/
+export.cfg
+
+# .NET の生成ファイル
+.mono/
+bin/
+obj/
+
+# エディターと OS の個人設定
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# ビルド出力とログ
+/build/
+/dist/
+*.log
