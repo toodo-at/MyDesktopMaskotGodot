@@ -199,7 +199,7 @@ internal static class Program
             Log("会話機能を起動できません " + e.Message);
         }
         token.ThrowIfCancellationRequested();
-        window.Step($"マスコットを起動しています   ·   {connection}", 61);
+        window.Step("マスコットを起動しています", 61);
         string handshake = Path.Combine(Path.GetTempPath(), $"Mascot-{Guid.NewGuid():N}.txt");
         string binary = Resolve("MyDesktopMaskotGodot.exe");
         bool exported = File.Exists(binary);
@@ -236,9 +236,10 @@ internal static class Program
                     window.Step(status, Math.Min(94, progress += 6));
                 }
             }
-            window.Step("準備ができました   ·   " + connection, 100);
+            window.Step("準備完了　·　" + connection, 100);
             Log("本体準備完了 " + connection);
-            await Task.Delay(Math.Max(220, 1100 - (int)stopwatch.ElapsedMilliseconds), token);
+            await Task.Delay(Math.Max(180, 950 - (int)stopwatch.ElapsedMilliseconds), token);
+            await window.FadeOutAsync(token);
             window.Hide();
             window.Running = false;
             await client.WaitForExitAsync(token);
